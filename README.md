@@ -7,8 +7,6 @@ forwards for that user (`x-forwarded-access-token`), so nobody sees more than
 they could see in the workspace. There is no fallback to the app's service
 principal; a call without a user token fails.
 
-Spec and test plan: [`databricks-mcp-obo-poc.md`](databricks-mcp-obo-poc.md).
-
 ## What this PoC sets out to prove
 
 That we can run **our own read-only MCP server** on Databricks that acts with
@@ -163,18 +161,18 @@ client makes, so prompts can't be logged here.
 Verified on `mcp-obo-poc-dev` by calling `/mcp` with a CLI OAuth token, which
 the Apps proxy exchanges for the downscoped user token:
 
-| Spec test | Result |
+| Test | Result |
 |---|---|
-| 1 `whoami` returns the caller | ✅ returns the user, not the app service principal |
-| 3 / 6 Unity Catalog permissions enforced | ✅ Unity Catalog errors are passed through (e.g. `TABLE_DOES_NOT_EXIST`); scope limits are enforced (see Jobs) |
-| 4 Jobs (REST API) | ❌ **blocked**: `403 Provided OAuth token does not have required scopes: jobs`. Apps user authorization has no Jobs scope; requesting `jobs` is rejected as "not a valid scope" |
-| 4 Jobs (`system.lakeflow`) | ✅ works for an account admin: `list_jobs` returns exactly the 19 live jobs the Jobs API lists; runs and task runs match. Not yet tested as a non-admin (expected: permission error) |
-| 5 No token | ✅ the proxy redirects unauthenticated requests to OAuth login; the server also fails closed (unit-tested) |
-| 7 Row cap, malformed names | ✅ capped at 100; rejected before any Databricks call |
-| 8 Logs | ✅ email, tool, args and outcome per call; no token material found |
-| 9 Query history | ✅ `preview_table` queries are attributed to the calling user (`user_name` and `executed_as`) |
-| 2 Users A vs B | ⏳ needs two test users with different grants |
-| 10 Clients | ⏳ Python MCP client and the bearer-token route work; Claude Code needs a manual run, and Cursor / AI Playground are not tested yet |
+| `whoami` returns the caller | ✅ returns the user, not the app service principal |
+| Unity Catalog permissions and scopes enforced | ✅ Unity Catalog errors are passed through (e.g. `TABLE_DOES_NOT_EXIST`); calls outside the app's scopes are blocked (see Jobs) |
+| Jobs via REST API | ❌ **blocked**: `403 Provided OAuth token does not have required scopes: jobs`. Apps user authorization has no Jobs scope; requesting `jobs` is rejected as "not a valid scope" |
+| Jobs via `system.lakeflow` | ✅ works for an account admin: `list_jobs` returns exactly the 19 live jobs the Jobs API lists; runs and task runs match. Not yet tested as a non-admin (expected: permission error) |
+| No token | ✅ the proxy redirects unauthenticated requests to OAuth login; the server also fails closed (unit-tested) |
+| Row cap, malformed names | ✅ capped at 100; rejected before any Databricks call |
+| Audit log | ✅ email, tool, args and outcome per call; no token material found |
+| Warehouse query history | ✅ `preview_table` queries are attributed to the calling user (`user_name` and `executed_as`) |
+| Two users with different grants see different results | ⏳ needs two test users |
+| Clients | ⏳ Python MCP client and the bearer-token route work; Claude Code needs a manual run, and Cursor / AI Playground are not tested yet |
 
 Scopes: the app requests `sql:restricted-query` (read-only SQL) rather than
 `sql`, so read-only SQL is enforced by Databricks, not only by this code.
@@ -192,6 +190,7 @@ Other notes:
   it is, it would undo the point of downscoped tokens.
 
 **Next steps:** decide who gets `SELECT` on `system.lakeflow` (it shows every
-job in the workspace), test as a non-admin member of `group_etl`, run tests 2 and 10, and
+job in the workspace), test as a non-admin member of `group_etl`, compare two
+users with different grants, try Claude Code, Cursor and AI Playground, and
 register an OAuth app connection so Claude Code and Cursor can sign in without
 pasting tokens.
