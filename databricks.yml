@@ -1,0 +1,40 @@
+# This is a Declarative Automation Bundle definition for databricks_app_mcp.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: databricks_app_mcp
+  uuid: 48115a0b-0b02-456c-a126-a5e6198df1d2
+
+include:
+  - resources/*.yml
+  # Optional, git-ignored local overrides (e.g. the workspace host), see databricks.local.yml.example.
+  # Glob pattern, so the bundle still loads when the file does not exist (e.g. in CI).
+  - databricks.local.y*ml
+
+# Variable declarations. These variables are assigned in the dev/prod targets below.
+variables:
+  app_name:
+    description: Databricks App name; keep the "mcp-" prefix so AI Playground recognizes it
+    default: mcp-obo-poc
+  warehouse_id:
+    description: SQL warehouse used by preview_table (callers need CAN USE on it)
+    lookup:
+      warehouse: "Serverless Starter Warehouse"
+
+targets:
+  dev:
+    # The default target uses 'mode: development' to create a development copy.
+    # - Deployed resources get prefixed with '[dev my_user_name]'
+    # - Any job schedules and triggers are paused by default.
+    # See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.
+    mode: development
+    default: true
+    variables:
+      app_name: mcp-obo-poc-dev
+  prod:
+    mode: production
+    workspace:
+      # Deploy to the deploying user's folder so there is only a single copy.
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    permissions:
+      - user_name: ${workspace.current_user.userName}
+        level: CAN_MANAGE

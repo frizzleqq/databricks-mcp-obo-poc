@@ -1,0 +1,12 @@
+# Databricks Apps runtime config. Resources and user-authorization scopes are
+# defined in resources/mcp_obo_poc.app.yml.
+command: ["python", "-m", "server.main"]
+
+env:
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: sql-warehouse   # app resource key
+  # Jobs tools read system.lakeflow with the caller's token (the Jobs REST API
+  # is not reachable: Apps user authorization has no Jobs scope). Callers need
+  # SELECT on system.lakeflow, and then see every job in the workspace.
+  - name: ENABLE_JOB_TOOLS
+    value: "true"

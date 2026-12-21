@@ -1,0 +1,12 @@
+.databricks/
+scratch/**
+!scratch/README.md
+**/explorations/**
+**/!explorations/README.md
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Local bundle overrides (see databricks.local.yml.example)
+databricks.local.yml
+databricks.local.yaml

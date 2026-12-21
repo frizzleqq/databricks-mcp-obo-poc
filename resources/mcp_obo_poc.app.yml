@@ -1,0 +1,32 @@
+# Read-only MCP server that acts on behalf of the calling user.
+resources:
+  apps:
+    mcp_obo_poc:
+      # mcp-obo-poc (prod) / mcp-obo-poc-dev (dev). The "mcp-" prefix lets
+      # AI Playground recognize the server.
+      name: ${var.app_name}
+      description: Read-only Databricks MCP server (Unity Catalog, Jobs) acting as the calling user
+      source_code_path: ../src/app
+
+      # The user's forwarded token is limited to these scopes plus the default
+      # identity scopes (iam.current-user:read, iam.access-control:read).
+      # There is no Jobs scope for Apps user authorization.
+      user_api_scopes:
+        - sql:restricted-query   # read-only SQL only (no DDL/DML)
+        - catalog.catalogs:read
+        - catalog.schemas:read
+        - catalog.tables:read
+
+      # Who may call the server. Each caller still only sees what their own
+      # Unity Catalog grants allow; preview_table also needs CAN USE on the
+      # warehouse (currently granted to all workspace users).
+      permissions:
+        - group_name: group_etl
+          level: CAN_USE
+
+      resources:
+        - name: sql-warehouse     # referenced by valueFrom in src/app/app.yaml
+          description: Warehouse for preview_table, used with the caller's token
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE

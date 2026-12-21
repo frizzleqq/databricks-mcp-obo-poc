@@ -1,0 +1,22 @@
+# Local development only. The deployed app installs src/app/requirements.txt.
+[project]
+name = "databricks-app-mcp"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastmcp>=4.2.10,<5",
+  "databricks-sdk>=0.179.0",
+  "uvicorn>=0.30",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "httpx>=0.27"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["src/app"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

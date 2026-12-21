@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="580" viewBox="0 0 1280 580" font-family="Inter, 'Noto Sans', 'Liberation Sans', sans-serif">
+  <!-- Source for docs/architecture.png. Re-render with:
+       magick -density 192 -background white docs/architecture.svg docs/architecture.png -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="580" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="30" y="44" font-size="22" font-weight="700" fill="#1b1f24">Read-only MCP server acting as the user</text>
+  <text x="30" y="70" font-size="14" fill="#5b6470">Every call carries the user's own identity, so Unity Catalog applies that user's permissions.</text>
+
+  <!-- Workspace boundary -->
+  <rect x="268" y="100" width="984" height="450" rx="16" fill="#f6f8fa" stroke="#c9d1d9" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="290" y="130" font-size="14" font-weight="600" fill="#5b6470">Databricks workspace</text>
+
+  <!-- 1. MCP client -->
+  <rect x="30" y="245" width="200" height="120" rx="12" fill="#ffffff" stroke="#1f5fbf" stroke-width="2"/>
+  <text x="130" y="283" text-anchor="middle" font-size="16" font-weight="700" fill="#1b1f24">User</text>
+  <text x="130" y="305" text-anchor="middle" font-size="13" fill="#5b6470">in an MCP client</text>
+  <text x="130" y="331" text-anchor="middle" font-size="12" fill="#5b6470">Claude Code · Cursor</text>
+  <text x="130" y="348" text-anchor="middle" font-size="12" fill="#5b6470">AI Playground</text>
+
+  <!-- 2. Apps proxy -->
+  <rect x="300" y="245" width="200" height="120" rx="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="400" y="283" text-anchor="middle" font-size="16" font-weight="700" fill="#1b1f24">Databricks Apps</text>
+  <text x="400" y="303" text-anchor="middle" font-size="16" font-weight="700" fill="#1b1f24">proxy</text>
+  <text x="400" y="329" text-anchor="middle" font-size="12" fill="#5b6470">signs the user in</text>
+  <text x="400" y="346" text-anchor="middle" font-size="12" fill="#5b6470">checks CAN USE on the app</text>
+
+  <!-- 3. MCP server -->
+  <rect x="640" y="230" width="232" height="150" rx="12" fill="#eaf2ff" stroke="#1f5fbf" stroke-width="2"/>
+  <text x="756" y="266" text-anchor="middle" font-size="16" font-weight="700" fill="#1b1f24">MCP server</text>
+  <text x="756" y="286" text-anchor="middle" font-size="13" fill="#5b6470">(this app, Python)</text>
+  <text x="756" y="314" text-anchor="middle" font-size="12" fill="#1b1f24">read-only tools</text>
+  <text x="756" y="332" text-anchor="middle" font-size="12" fill="#1b1f24">new client per call, user's token only</text>
+  <text x="756" y="350" text-anchor="middle" font-size="12" fill="#1b1f24">audit log: who called what</text>
+
+  <!-- 4a. Unity Catalog -->
+  <rect x="1000" y="170" width="232" height="100" rx="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="1116" y="207" text-anchor="middle" font-size="16" font-weight="700" fill="#1b1f24">Unity Catalog APIs</text>
+  <text x="1116" y="231" text-anchor="middle" font-size="12" fill="#5b6470">catalogs, schemas, tables,</text>
+  <text x="1116" y="248" text-anchor="middle" font-size="12" fill="#5b6470">descriptions, keys</text>
+
+  <!-- 4b. SQL warehouse -->
+  <rect x="1000" y="335" width="232" height="100" rx="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="1116" y="372" text-anchor="middle" font-size="16" font-weight="700" fill="#1b1f24">SQL warehouse</text>
+  <text x="1116" y="396" text-anchor="middle" font-size="12" fill="#5b6470">table previews,</text>
+  <text x="1116" y="413" text-anchor="middle" font-size="12" fill="#5b6470">jobs from system.lakeflow</text>
+
+  <!-- Service principal (not used for data) -->
+  <rect x="640" y="460" width="232" height="64" rx="12" fill="#ffffff" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="756" y="488" text-anchor="middle" font-size="14" font-weight="600" fill="#6e7781">App service principal</text>
+  <text x="756" y="508" text-anchor="middle" font-size="12" fill="#6e7781">only "CAN USE" on the warehouse</text>
+
+  <!-- Arrows: the user's identity path -->
+  <line x1="230" y1="305" x2="296" y2="305" stroke="#1f5fbf" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="224" y="196" width="98" height="40" rx="4" fill="#ffffff"/>
+  <text x="273" y="212" text-anchor="middle" font-size="12" font-weight="600" fill="#1f5fbf">user's</text>
+  <text x="273" y="228" text-anchor="middle" font-size="12" font-weight="600" fill="#1f5fbf">OAuth token</text>
+
+  <line x1="500" y1="305" x2="636" y2="305" stroke="#1f5fbf" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="568" y="262" text-anchor="middle" font-size="12" font-weight="600" fill="#1f5fbf">user's token,</text>
+  <text x="568" y="278" text-anchor="middle" font-size="12" font-weight="600" fill="#1f5fbf">read-only scopes</text>
+
+  <line x1="872" y1="280" x2="996" y2="226" stroke="#1f5fbf" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="930" y="236" text-anchor="middle" font-size="12" font-weight="600" fill="#1f5fbf">as the user</text>
+
+  <line x1="872" y1="330" x2="996" y2="380" stroke="#1f5fbf" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="930" y="385" text-anchor="middle" font-size="12" font-weight="600" fill="#1f5fbf">as the user</text>
+
+  <!-- Service principal link, crossed out -->
+  <line x1="756" y1="460" x2="756" y2="380" stroke="#afb8c1" stroke-width="2" stroke-dasharray="5 4"/>
+  <g stroke="#cf222e" stroke-width="3" stroke-linecap="round">
+    <line x1="746" y1="410" x2="766" y2="430"/>
+    <line x1="766" y1="410" x2="746" y2="430"/>
+  </g>
+  <text x="778" y="425" font-size="12" font-weight="600" fill="#cf222e">never used for data</text>
+</svg>
