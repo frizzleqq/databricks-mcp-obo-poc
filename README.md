@@ -18,7 +18,7 @@ no more and no less.
 | 1 | A self-built MCP server (Python, FastMCP) can be hosted on Databricks Apps and used by MCP clients | ✅ proven |
 | 2 | Every call runs **as the calling user**, not as the app's service principal | ✅ proven (`whoami`, warehouse query history) |
 | 3 | Users only see what their own Unity Catalog grants allow; Databricks enforces this, not our code | ✅ proven for one user; two-user comparison still open |
-| 4 | The server can't be used to change anything: read-only in the code **and** in the token's scopes (`:read` catalog scopes, `sql:restricted-query`) | ✅ code and scopes in place; a write attempt has not been tested |
+| 4 | The server can't be used to change anything: read-only in the code **and** in the token's scopes (`:read` catalog scopes, `sql:restricted-query`) | ✅ proven |
 | 5 | No user token means no data: the server never falls back to its own identity | ✅ proven |
 | 6 | Every tool call is traceable to a person (audit log), without logging secrets | ✅ proven |
 | 7 | The approach covers the information people need: Unity Catalog metadata, sample rows, jobs | ⚠️ Unity Catalog fully; jobs only through `system.lakeflow` (see [Jobs](#jobs)) |
@@ -171,13 +171,13 @@ the Apps proxy exchanges for the downscoped user token:
 | Row cap, malformed names | ✅ capped at 100; rejected before any Databricks call |
 | Audit log | ✅ email, tool, args and outcome per call; no token material found |
 | Warehouse query history | ✅ `preview_table` queries are attributed to the calling user (`user_name` and `executed_as`) |
+| Writes through the app | ✅ all blocked, even for a workspace admin (tested 2026-12-29 with a temporary write tool) |
 | Two users with different grants see different results | ⏳ needs two test users |
 | Clients | ⏳ Python MCP client and the bearer-token route work; Claude Code needs a manual run, and Cursor / AI Playground are not tested yet |
 
 Scopes: the app requests `sql:restricted-query` (read-only SQL) rather than
 `sql`, so read-only SQL is enforced by Databricks, not only by this code.
-`preview_table` works with it (verified 2026-12-21). The write-blocking itself is
-not tested here, because the server has no code path that issues writes.
+`preview_table` works with it (verified 2026-12-21).
 
 Other notes:
 - Latency is about 200–250 ms per metadata tool inside the app. `preview_table`
